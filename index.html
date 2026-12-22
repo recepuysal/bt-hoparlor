@@ -244,7 +244,7 @@
           <div class="olcu"><b>219 × 76 × 59</b><span>mm · dış ölçü</span></div>
           <div class="olcu"><b>2 × 3 W</b><span>PAM8403 · 8 Ω 5 W hoparlör</span></div>
           <div class="olcu"><b>1 × 18650</b><span>3,7 V · TP4056 korumalı şarj</span></div>
-          <div class="olcu"><b>2 parça</b><span>gövde, arka kapak</span></div>
+          <div class="olcu"><b>3 parça</b><span>gövde, arka kapak, ses düğmesi</span></div>
         </div>
         <div class="eylem">
           <a class="btn ana" href="#model">3B modeli aç</a>
@@ -282,7 +282,7 @@
           <li><b>XH-A158 delikleri ve pot</b> ürün fotoğrafından ölçüldü (40 × 36,8 aralık, pot üst kenardan 5 mm).</li>
           <li><b>Şemada LiPo, dosyada 18650</b> var; kasa 18650 + tutucuya göre çizildi.</li>
           <li><b>USB-C soketin CC dirençleri</b> belli değil; C–C kabloyla şarj olmazsa A–C kablo kullan.</li>
-          <li><b>Pot mili boyu</b> çizimde kısa; düğmenin üst yüzeyden 0,6 mm yukarıda durması için milin tavandan ~3 mm çıkması gerekir.</li>
+          <li><b>Pot mili</b> düğmeye 8 mm girecek boyda bırakılır; fazlası kesilir (kart 2,3 mm aşağıda, mil üst yüzden ~8,6 mm çıkar).</li>
         </ul>
       </div>
     </section>
@@ -365,7 +365,7 @@
       <div class="zaman">
         <div class="kart zad"><span class="no">1</span><b>Sıcak gömme somunlar</b><p>Gövdenin arka kenarındaki 6 dikmeye (4 köşe, alt orta, üst orta) M3 sıcak gömme somunu (Ø4 delik, 6 mm derin) havyayla, ağızla aynı hizaya gelene kadar bas.</p></div>
         <div class="kart zad"><span class="no">2</span><b>Hoparlörler</b><p>Hoparlörün ön yüz kenarına ince keçe/köpük bant yapıştır. Lehim ucu ortaya bakacak şekilde köşe deliklerini 4 pime geçir, arkadan 4 × M3 × 25 kendinden kılavuzlu vida + geniş pul (Ø9) ile sık. Kabloları önce lehimle.</p></div>
-        <div class="kart zad"><span class="no">3</span><b>XH-A158</b><p>Kartı bileşen yüzü öne bakacak şekilde, pot mili tavandaki delikten çıkana kadar yukarı it. Pot somununu üstten sık, arka kapak açıkken üst iki deliğinden 2 × M2,5 × 6 kendinden kılavuzlu vidayla askılara tak; düğmeyi mile geçir. Hoparlörleri karttan önce, yan yatırarak yerleştir.</p></div>
+        <div class="kart zad"><span class="no">3</span><b>XH-A158</b><p>Pot milini üst yüzden ~8,6 mm çıkacak boyda kes. Kartı bileşen yüzü öne bakacak şekilde, mil tavandaki delikten çıkana kadar yukarı it; arka kapak açıkken üst iki deliğinden 2 × M2,5 × 6 kendinden kılavuzlu vidayla askılara tak; basılan ses düğmesini mile bastır. Hoparlörleri karttan önce, yan yatırarak yerleştir.</p></div>
         <div class="kart zad"><span class="no">4</span><b>Taban modülleri</b><p>Pil tutucuyu raylara, TPS61088 ve TP4056'yı çitlerine çift taraflı bantla yapıştır. Boost çıkışını önce 5,0 V'a ayarla.</p></div>
         <div class="kart zad"><span class="no">5</span><b>Arka kapak</b><p>USB-C soketi ve rocker'ı dışarıdan kapağa bastırarak kilitle, kablolarını şemaya göre lehimle. Kapağı 6 × M3 × 8 ile kapat; önce köşeleri, sonra ortadakileri sık.</p></div>
         <div class="kart zad"><span class="no">6</span><b>Ayaklar ve test</b><p>Alttaki 4 cebe Ø10 lastik ayak yapıştır. Anahtar kapalıyken şarj et, sonra aç ve eşleştir.</p></div>
@@ -426,13 +426,13 @@ const P = window.SAHNE || {};
 const PARCA = [
   {id:"govde", ad:"Gövde", renk:"#3a3d44", bas:1, not:"219 × 73,5 × 59 mm · ön yüz tablada · 6 × M3 somun", pat:[0,0,70]},
   {id:"arka_kapak", ad:"Arka kapak", renk:"#f1efea", bas:1, not:"2,5 mm · USB-C Ø12,2 · rocker 8,8 × 13,2 · 6 × Ø3,4", pat:[0,60,0]},
+  {id:"ses_dugmesi", ad:"Ses düğmesi", renk:"#f1efea", bas:1, not:"Ø32 × 10 · tırtıllı kenar, gösterge çizgisi · Ø6 yarıklı mil yuvası", pat:[0,0,60]},
   {id:"ref_hoparlor_sol", ad:"Hoparlör sol", renk:"#5b5e66", not:"8 Ω 5 W kutu modül · 99,5 × 44,8 × 21,3 · 2 × Ø35 sürücü · 4 × Ø6,3 delik (90 × 36)", pat:[0,-35,0]},
   {id:"ref_hoparlor_sol_zar", ad:"", renk:"#22252a", gizliListe:1, es:"ref_hoparlor_sol", pat:[0,-35,0]},
   {id:"ref_hoparlor_sag", ad:"Hoparlör sağ", renk:"#5b5e66", not:"8 Ω 5 W kutu modül · 99,5 × 44,8 × 21,3 · lehim ucu ortada", pat:[0,-35,0]},
   {id:"ref_hoparlor_sag_zar", ad:"", renk:"#22252a", gizliListe:1, es:"ref_hoparlor_sag", pat:[0,-35,0]},
   {id:"ref_xh_kart", ad:"XH-A158 amfi", renk:"#2f8f4e", not:"PAM8403 BT 5.0 · 45 × 42 · dik, mil yukarı · pot somunu + 2 vida", pat:[0,0,35]},
   {id:"ref_xh_parca", ad:"", renk:"#b8b2a6", gizliListe:1, es:"ref_xh_kart", pat:[0,0,35]},
-  {id:"ref_xh_dugme", ad:"", renk:"#f1efea", gizliListe:1, es:"ref_xh_kart", pat:[0,0,110]},
   {id:"ref_pil_tutucu", ad:"18650 tutucu", renk:"#2a2b2f", not:"80 × 21 × 24 · iki ray üstünde", pat:[0,0,0]},
   {id:"ref_pil_18650", ad:"18650 pil", renk:"#2f7fe0", not:"Ø18 × 65", pat:[0,0,0]},
   {id:"ref_tps61088", ad:"TPS61088 yükseltici", renk:"#202124", not:"47,5 × 16,5 · 3,7 → 5,0 V", pat:[0,0,0]},
@@ -938,7 +938,7 @@ const BOM = [
   {k:"mekanik", ad:"Çift taraflı bant", d:"pil tutucu, TPS61088, TP4056", n:1},
   {k:"baski", ad:"Gövde", d:"PETG antrasit/siyah, ~140 cm³", n:1},
   {k:"baski", ad:"Arka kapak", d:"PETG beyaz, ~34 cm³", n:1},
-  {k:"mekanik", ad:"Pot düğmesi, beyaz", d:"Ø12 × 15, 6 mm tırtıllı mil", n:1},
+  {k:"baski", ad:"Ses düğmesi", d:"PETG beyaz, üst yüz tablada", n:1},
 ];
 let alindi = {}; try { alindi = JSON.parse(localStorage.getItem("bth-bom") || "{}"); } catch {}
 let filtre = "hepsi";

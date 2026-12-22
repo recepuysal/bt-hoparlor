@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bluetooth hoparlör kasası</title>
+<meta name="claude:search" content="Pilli taşınabilir Bluetooth hoparlör için 3B baskı kasa projesi sayfası. Döndürülebilir 3B model, patlatma ve kesit görünümü, bağlantı şeması, malzeme listesi, baskı ve montaj adımları ile STL indirme. Açık donanım proje görüntüleyicisi.">
+<style>
+  :root{
+    color-scheme:light dark;
+    --bg:light-dark(#f3f1ec,#141518); --kart:light-dark(#ffffff,#1d1f23); --ink:light-dark(#1c1d21,#ecebe7);
+    --mut:light-dark(#6c6f78,#9ea1a8); --line:light-dark(#e4e1da,#2e3036); --soft:light-dark(#f7f6f2,#24262b);
+    --acc:#c8731e; --acc2:#f2a541; --accs:light-dark(#fbeedd,#3a2a18); --ok:#2e9e57; --oks:light-dark(#e3f4e9,#17321f);
+    --warns:light-dark(#fdf3e1,#33291a); --warnt:light-dark(#6b4a12,#f1d39c);
+    --g-guc:light-dark(#fff4e6,#33281b); --g-isl:light-dark(#e8f2ff,#1b2636); --g-olc:light-dark(#eaf8ec,#1a2d1f); --g-kon:light-dark(#f3f0fa,#28243a);
+    --sahne1:light-dark(#eceae4,#202226); --sahne2:light-dark(#e2dfd7,#17181b);
+    --r:14px; --gol:0 1px 2px #0000000d, 0 4px 18px #00000010;
+  }
+  :root[data-theme=light]{color-scheme:light} :root[data-theme=dark]{color-scheme:dark}
+  *{box-sizing:border-box;min-width:0}
+  html,body{margin:0;height:100%;background:var(--bg);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);overflow-x:clip}
+  h1,h2,h3,h4{letter-spacing:-.015em;margin:0}
+  canvas{display:block}
+  button{font:inherit;color:inherit}
+  button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+  #bar{position:fixed;inset:0 0 auto 0;height:60px;display:flex;align-items:center;gap:16px;padding:0 18px;
+       background:color-mix(in srgb,var(--kart) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);z-index:20}
+  #marka{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit}
+  #logo{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#3c3d42,#141518);display:grid;place-items:center;color:var(--acc2);flex:none}
+  #logo svg{width:19px;height:19px}
+  #marka b{font-size:15.5px;white-space:nowrap}
+  #marka small{display:block;color:var(--mut);font-size:11.5px;margin-top:-2px;white-space:nowrap}
+  #sekmeler{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+  #sekmeler::-webkit-scrollbar{display:none}
+  #sekmeler a{white-space:nowrap;flex:none;text-decoration:none;font-weight:600;color:var(--mut);padding:7px 12px;border-radius:9px;font-size:13.5px}
+  #sekmeler a:hover{background:var(--soft);color:var(--ink)}
+  #sekmeler a.on{background:var(--ink);color:var(--bg)}
+  .btn{font-weight:600;font-size:13px;padding:8px 13px;cursor:pointer;border:1px solid var(--line);background:var(--kart);border-radius:10px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;min-height:36px}
+  .btn:hover{background:var(--soft)}
+  .btn.ana{background:var(--acc);border-color:var(--acc);color:#fff}
+  .btn.ana:hover{filter:brightness(1.07)}
+
+  .sayfa{display:none;position:absolute;inset:60px 0 0 0;overflow:auto}
+  .sayfa.on{display:block}
+  .kap{max-width:1180px;margin:0 auto;padding:26px 20px 60px}
+  .kart{background:var(--kart);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--gol)}
+  .ust-baslik{display:flex;align-items:end;justify-content:space-between;gap:16px;margin:6px 0 18px;flex-wrap:wrap}
+  .ust-baslik h2{font-size:26px}
+  .ust-baslik p{margin:4px 0 0;color:var(--mut);max-width:70ch}
+  .etiket{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}
+  .etiket.ok{background:var(--oks);color:var(--ok)}
+  .etiket.sira{background:var(--accs);color:var(--acc)}
+
+  #hero{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:22px}
+  #heroSahne{position:relative;min-height:460px;border-radius:var(--r);overflow:hidden;background:linear-gradient(180deg,var(--sahne1),var(--sahne2));border:1px solid var(--line)}
+  #heroSahne .rozet{position:absolute;left:14px;top:14px;z-index:2}
+  #heroSahne .alt{position:absolute;left:14px;bottom:12px;right:14px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:2;font-size:12px;color:var(--mut)}
+  .yuva{position:absolute;inset:0}
+  #bilgi{padding:26px;display:flex;flex-direction:column;gap:14px}
+  #bilgi h1{font-size:34px;line-height:1.08}
+  #bilgi .slogan{color:var(--mut);margin:0}
+  .olcular{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .olcu{background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+  .olcu b{display:block;font-size:18px;font-variant-numeric:tabular-nums}
+  .olcu span{font-size:12.5px;color:var(--mut)}
+  .eylem{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .bolum{margin-top:34px}
+  .bolum > h3{font-size:19px;margin-bottom:12px}
+  .izgara{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+  .ozellik{padding:16px}
+  .ozellik .ikon{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:var(--accs);color:var(--acc);margin-bottom:10px}
+  .ozellik .ikon svg{width:19px;height:19px}
+  .ozellik b{display:block;margin-bottom:3px}
+  .ozellik p{margin:0;color:var(--mut);font-size:13.5px}
+  .iki{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px}
+  .yol{padding:6px 18px}
+  .adim{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px dashed var(--line)}
+  .adim:last-child{border-bottom:0}
+  .nokta{width:22px;height:22px;border-radius:50%;flex:none;display:grid;place-items:center;font-size:12px;font-weight:700;margin-top:1px}
+  .nokta.ok{background:var(--ok);color:#fff}
+  .nokta.sira{background:var(--acc);color:#fff;box-shadow:0 0 0 4px var(--accs)}
+  .nokta.bekle{background:var(--line);color:var(--mut)}
+  .adim b{display:block}
+  .adim span{color:var(--mut);font-size:13px}
+  .acik{padding:16px 18px}
+  .acik ul{margin:8px 0 0;padding-left:18px}
+  .acik li{margin:0 0 9px}
+
+  /* 3B model */
+  #s-model .alan{position:absolute;inset:0;background:linear-gradient(180deg,var(--sahne1),var(--sahne2))}
+  .yuzen{position:absolute;background:color-mix(in srgb,var(--kart) 94%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--gol);z-index:3}
+  #araclar{left:14px;top:14px;width:236px;padding:12px;max-height:calc(100% - 28px);overflow:auto;font-size:13px}
+  #araclar h4{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:12px 0 6px}
+  #araclar h4:first-child{margin-top:0}
+  #araclar label{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;cursor:pointer}
+  #araclar input[type=range]{width:110px;accent-color:var(--acc)}
+  #araclar input[type=checkbox]{accent-color:var(--acc);width:16px;height:16px}
+  .satir{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+  .k{border:1px solid var(--line);background:var(--kart);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:12.5px;font-weight:600;min-height:30px}
+  .k:hover{background:var(--soft)}
+  .k.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  #parcaPanel{right:14px;top:14px;width:270px;max-height:calc(100% - 28px);display:flex;flex-direction:column}
+  #parcaPanel header{padding:12px 14px 8px;border-bottom:1px solid var(--line)}
+  #parcaPanel .ic{overflow:auto;padding:6px 8px 10px}
+  .grup{display:flex;justify-content:space-between;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);padding:10px 6px 4px;font-weight:700}
+  .parca{display:flex;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;cursor:pointer;font-size:13px}
+  .parca:hover{background:var(--soft)}
+  .parca.secili{background:var(--accs)}
+  .parca .renk{width:16px;height:16px;border-radius:5px;flex:none;border:2px solid #0000001a;cursor:pointer}
+  .parca.gizli .renk{background:transparent!important;border-style:dashed}
+  .parca.gizli span{color:var(--mut);text-decoration:line-through}
+  .parca small{margin-left:auto;color:var(--mut);font-size:11px;white-space:nowrap}
+  #secimKutu{left:50%;transform:translateX(-50%);bottom:14px;padding:10px 14px;max-width:min(560px,calc(100% - 28px));font-size:13px;display:none}
+  #secimKutu b{display:block}
+  #secimKutu span{color:var(--mut)}
+  #ipucu{position:absolute;left:264px;bottom:12px;font-size:12px;color:var(--mut);z-index:2}
+  #yukleniyor{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px;z-index:1;pointer-events:none}
+
+  :root{--tel-art:#d32f2f;--tel-gnd:light-dark(#1c1d21,#c9c7c1);--tel-l1:#1e6fd0;--tel-l2:#8e3ab5;--tel-r1:#2e8b3e;--tel-r2:#e07b10}
+  /* elektronik */
+  #s-elektronik .duzen{display:grid;grid-template-columns:minmax(0,1fr) 370px;height:100%}
+  #semaAlan{position:relative;overflow:auto;background:var(--kart);display:flex;flex-direction:column}
+  #semaUst{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 18px 6px}
+  #semaUst h3{font-size:17px;margin-right:auto}
+  .mod-sec{display:flex;gap:3px;background:var(--soft);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .mod-sec button{border:0;background:none;border-radius:8px;padding:6px 11px;font-weight:600;font-size:13px;cursor:pointer;color:var(--mut);min-height:34px}
+  .mod-sec button.on{background:var(--kart);color:var(--ink);box-shadow:0 1px 3px #0000001f}
+  #modAciklama{padding:0 18px;color:var(--mut);font-size:13.5px;min-height:22px}
+  #semaKap{flex:1;padding:6px 10px 14px;min-height:0;overflow-x:auto}
+  #sema{width:100%;min-width:860px;height:auto;display:block;user-select:none;
+    --blk:light-dark(#fbfaf7,#24262b); --blk-c:light-dark(#3b3d44,#9da0a8)}
+  #sema text{font:600 14px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;fill:var(--ink)}
+  #sema text.pin{font-size:13px;font-weight:700}
+  #sema text.alt{font-size:12.5px;font-weight:500;fill:var(--mut)}
+  #sema text.bas{font-size:16px;font-weight:800}
+  #sema text.etk{font-size:12.5px;font-weight:700}
+  #sema .blk rect.g{fill:var(--blk);stroke:var(--blk-c);stroke-width:1.6;transition:stroke .15s,fill .15s}
+  #sema .blk{cursor:pointer}
+  #sema .blk:hover rect.g,#sema .blk.sec rect.g{stroke:var(--acc);stroke-width:2.6}
+  #sema .blk.sec rect.g{fill:var(--accs)}
+  #sema .tel{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round;transition:opacity .15s,stroke-width .15s}
+  #sema .tel-v{fill:none;stroke:transparent;stroke-width:16;cursor:pointer}
+  #sema .akis{fill:none;stroke-width:3.4;stroke-linecap:round;stroke-dasharray:3 13;stroke:#fff;opacity:0;pointer-events:none}
+  #sema .akis.on{opacity:.95;animation:akis .7s linear infinite}
+  #sema .akis.on.ters{animation-direction:reverse}
+  @keyframes akis{to{stroke-dashoffset:-16}}
+  @media (prefers-reduced-motion:reduce){#sema .akis.on{animation:none;stroke-dasharray:none;opacity:.35}}
+  #sema.odak .tel{opacity:.15}
+  #sema.odak .tel.vurgu{opacity:1;stroke-width:5.2}
+  #sema.odak .akis{opacity:0}
+  #sema .sonuk{opacity:.35}
+  #sema .gerilim{font-size:12px;font-weight:800}
+  #netIpucu{position:fixed;z-index:30;pointer-events:none;background:var(--ink);color:var(--bg);border-radius:9px;padding:7px 10px;font-size:12.5px;max-width:280px;display:none;box-shadow:var(--gol)}
+  #netIpucu b{display:block}
+  #elkPanel{border-left:1px solid var(--line);background:var(--bg);overflow:auto;padding:16px}
+  #elkPanel h3{font-size:17px}
+  #detay .ust{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  #detay p{margin:4px 0 10px;font-size:14px}
+  #detay table{margin-bottom:10px}
+  #detay td .renkNokta{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+  .blok{border:1px solid #0000000f;border-radius:11px;padding:10px 12px;margin-bottom:8px;font-size:13.5px}
+  .blok b{display:block;margin-bottom:3px}
+  .blok .m{color:var(--mut);font-size:12px;margin-top:4px}
+  #baglanti tr{cursor:default}
+  #baglanti tr:hover td{background:var(--accs)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+  td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+  td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+  td .m{color:var(--mut);font-size:12px}
+  code{font:12.5px ui-monospace,Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+
+  .filtre{display:flex;gap:6px;flex-wrap:wrap}
+  .filtre button{font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--kart);padding:6px 12px;border-radius:999px;cursor:pointer;color:var(--mut);min-height:34px}
+  .filtre button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  #bomTablo td:first-child{width:38px}
+  #bomTablo input{width:18px;height:18px;accent-color:var(--ok)}
+  #bomTablo tr.alindi td:not(:first-child){color:var(--mut);text-decoration:line-through}
+  .kat-et{font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .ozetSatir{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+
+  .zaman{position:relative;padding-left:34px}
+  .zaman:before{content:"";position:absolute;left:13px;top:6px;bottom:6px;width:2px;background:var(--line)}
+  .zad{position:relative;margin-bottom:12px;padding:14px 16px}
+  .zad .no{position:absolute;left:-34px;top:12px;width:28px;height:28px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:700;font-size:13px}
+  .zad b{display:block;margin-bottom:3px}
+  .zad p{margin:0;font-size:14px;color:var(--mut)}
+  .baski td:first-child{font-weight:600;white-space:nowrap}
+  .uyari{background:var(--warns);border:1px solid #f1dcb233;border-radius:12px;padding:12px 14px;color:var(--warnt);font-size:14px}
+
+  .indKart{padding:18px;display:flex;flex-direction:column;gap:10px}
+  .indKart h3{font-size:16px}
+  .indKart p{margin:0;color:var(--mut);font-size:13.5px}
+  .dosya{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--kart);cursor:pointer;text-align:left;width:100%;min-height:44px}
+  .dosya:hover{border-color:var(--acc);background:var(--accs)}
+  .dosya span{font-weight:600;font-size:13.5px}
+  .dosya small{color:var(--mut);font-variant-numeric:tabular-nums}
+  #indDurum{font-size:13px;color:var(--mut);min-height:20px}
+
+  @media (max-width:1100px){ #marka small{display:none} #sekmeler a{padding:7px 9px} }
+  @media (max-width:980px){
+    #hero,.iki{grid-template-columns:minmax(0,1fr)} .izgara{grid-template-columns:repeat(2,minmax(0,1fr))}
+    #bar{gap:10px;padding:0 12px} #bar .btn.ana{display:none}
+    #araclar{display:none} #ipucu{display:none} #parcaPanel{width:calc(100% - 28px);top:auto;bottom:14px;max-height:40%}
+    #s-elektronik .duzen{grid-template-columns:minmax(0,1fr);height:auto;min-height:100%} #elkPanel{border-left:0;border-top:1px solid var(--line)}
+  }
+  @media (max-width:640px){ .izgara{grid-template-columns:minmax(0,1fr)} #marka div:last-child{display:none} #heroSahne{min-height:340px} .kap{padding:18px 16px 48px} }
+</style>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+ "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+</head>
+<body>
+<header id="bar">
+  <a id="marka" href="#genel"><div id="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="8.5" cy="12" r="2.6"/><circle cx="15.5" cy="12" r="2.6"/></svg></div><div><b>BT Hoparlör</b><small>3B baskı kasa · v0.1</small></div></a>
+  <nav id="sekmeler">
+    <a href="#genel" data-s="genel">Genel Bakış</a>
+    <a href="#model" data-s="model">3B Model</a>
+    <a href="#elektronik" data-s="elektronik">Elektronik</a>
+    <a href="#malzeme" data-s="malzeme">Malzeme</a>
+    <a href="#montaj" data-s="montaj">Baskı & Montaj</a>
+    <a href="#indir" data-s="indir">İndir</a>
+  </nav>
+  <div style="flex:1"></div>
+  <a class="btn ana" href="#indir">STL indir</a>
+</header>
+
+<!-- ============ GENEL BAKIŞ ============ -->
+<main class="sayfa" id="s-genel">
+  <div class="kap">
+    <section id="hero">
+      <div id="heroSahne">
+        <span class="etiket rozet">Canlı 3B model · sürükle, döndür</span>
+        <div class="yuva" id="heroYuva"></div>
+        <div class="alt"><span>Gri parçalar referans, basılmaz</span><a class="btn" href="#model" style="padding:5px 10px;min-height:30px">Ayrıntılı incele →</a></div>
+      </div>
+      <div class="kart" id="bilgi">
+        <span class="etiket sira" style="align-self:flex-start">● Kasa taslağı · ölçü doğrulaması sırada</span>
+        <h1>Bluetooth Hoparlör</h1>
+        <p class="slogan">İki 5 W hoparlörlü, 18650 pilli, USB-C ile şarj olan masaüstü hoparlör. XH-A158 (PAM8403, BT 5.0) amfisi üstteki ses düğmesiyle kullanılıyor; şarj ve açma/kapama arkada. Üst yüzde oyma Bluetooth simgesi ve “STEREO · 2 × 3 W” yazısı var.</p>
+        <div class="olcular">
+          <div class="olcu"><b>219 × 76 × 59</b><span>mm · dış ölçü</span></div>
+          <div class="olcu"><b>2 × 3 W</b><span>PAM8403 · 8 Ω 5 W hoparlör</span></div>
+          <div class="olcu"><b>1 × 18650</b><span>3,7 V · TP4056 korumalı şarj</span></div>
+          <div class="olcu"><b>3 parça</b><span>gövde, arka kapak, ses düğmesi</span></div>
+        </div>
+        <div class="eylem">
+          <a class="btn ana" href="#model">3B modeli aç</a>
+          <a class="btn" href="#elektronik">Bağlantı şeması</a>
+          <a class="btn" href="#malzeme">Malzeme listesi</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="bolum">
+      <h3>Tasarım kararları</h3>
+      <div class="izgara">
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="6" width="18" height="12" rx="3"/><circle cx="8.5" cy="12" r="2.6"/><circle cx="15.5" cy="12" r="2.6"/></svg></div><b>Ön yüzde iki hoparlör</b><p>Kutu tipi modüller (99,5 × 44,8 × 21,3, her birinde 2 yuvarlak sürücü). Köşe deliklerine giren Ø6 pimlere arkadan M3 × 25 + pulla sıkılır. Ön yüz dümdüz (baskıda destek gerekmez); 92 × 38 mm ızgara alanı, Ø2,6 delik, altıgen dizilim.</p></div>
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="7"/><path d="M12 5v4"/></svg></div><b>Ses düğmesi üstte</b><p>XH-A158 dik duruyor: pot kartın üst kenarında, mili tavandaki Ø7,5 delikten çıkar. Kart üstten pot somunuyla ve üst iki deliğinden tavandaki kısa askılara 2 vidayla tutunur; alt tarafı serbest.</p></div>
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="16" height="10" rx="2"/><path d="M22 11v2M7 10v4M11 10v4"/></svg></div><b>Şarj ve anahtar arkada</b><p>Oturmalı USB-C (Ø12,2) ve 10 × 15 rocker (8,8 × 13,2 kesim) 2,5 mm arka kapakta, ikisi de tırnakla kilitlenir.</p></div>
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20h16M6 16h12V9H6z"/></svg></div><b>Modüller tabanda</b><p>Pil tutucu iki rayda (pim boşluklu), TPS61088 ve TP4056 alçak çitlerde; çift taraflı bantla sabitlenir.</p></div>
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg></div><b>Güçlü kapak dikmeleri</b><p>Arka kapak 6 × M3 ile sıcak gömme somunlara vidalanır: 4 köşe, alt orta ve üst orta. Köşe dikmeleri köşeyi doldurur; hepsi R3 kavisle duvarlara akar, vida başları kapakta cepte kalır.</p></div>
+        <div class="kart ozellik"><div class="ikon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h16v16H4z"/><path d="M4 12h16"/></svg></div><b>Desteksiz baskı</b><p>Gövde ön yüzü tablada basılır; ızgara delikleri ve dikmeler destek istemez. Arka kapak düz basılır.</p></div>
+      </div>
+    </section>
+
+    <section class="bolum iki">
+      <div class="kart yol">
+        <h3 style="font-size:16px;padding:14px 0 4px">Yol haritası</h3>
+        <div class="adim"><span class="nokta ok">✓</span><div><b>Devre kuruldu</b><span>USB-C → TP4056 → 18650 → SW1 → boost 5 V → XH-A158 → 2 hoparlör</span></div></div>
+        <div class="adim"><span class="nokta ok">✓</span><div><b>Kasa taslağı v0.1</b><span>CadQuery parametrik, gerçek STEP modelleriyle çakışma kontrolü: 0 mm³</span></div></div>
+        <div class="adim"><span class="nokta sira">3</span><div><b>Ölçü doğrulaması</b><span>Hoparlör STL'den ölçüldü ✓ · kalan: XH-A158 delik ve pot konumu</span></div></div>
+        <div class="adim"><span class="nokta bekle">4</span><div><b>Deneme baskısı</b><span>Arka kapak (hızlı) + gövdenin üst köşe kesiti</span></div></div>
+        <div class="adim"><span class="nokta bekle">5</span><div><b>Tam baskı ve montaj</b><span>Ses testi, sızdırmazlık için keçe</span></div></div>
+      </div>
+      <div class="kart acik">
+        <h3 style="font-size:16px">Açık konular</h3>
+        <ul>
+          <li><b>Hoparlör delikleri Ø6,3</b> (modelden; 90 × 36 aralık). M3 için geniş, bu yüzden Ø6 pim + pul ile tutuluyor; gerçek parçada kumpasla doğrula.</li>
+          <li><b>XH-A158 delikleri ve pot</b> ürün fotoğrafından ölçüldü (40 × 36,8 aralık, pot üst kenardan 5 mm).</li>
+          <li><b>Şemada LiPo, dosyada 18650</b> var; kasa 18650 + tutucuya göre çizildi.</li>
+          <li><b>USB-C soketin CC dirençleri</b> belli değil; C–C kabloyla şarj olmazsa A–C kablo kullan.</li>
+          <li><b>Pot mili</b> düğmeye 8 mm girecek boyda bırakılır; fazlası kesilir (kart 2,3 mm aşağıda, mil üst yüzden ~8,6 mm çıkar).</li>
+        </ul>
+      </div>
+    </section>
+  </div>
+</main>
+
+<!-- ============ 3B MODEL ============ -->
+<main class="sayfa" id="s-model">
+  <div class="alan">
+    <div class="yuva" id="modelYuva"></div>
+    <div id="yukleniyor">Model yükleniyor…</div>
+    <div id="araclar" class="yuzen">
+      <h4>Görünüm</h4>
+      <div class="satir"><button class="k" data-v="iso">İzometrik</button><button class="k" data-v="on">Ön</button><button class="k" data-v="arka">Arka</button></div>
+      <div class="satir"><button class="k" data-v="ust">Üst</button><button class="k" data-v="yan">Yan</button><button class="k" data-v="alt">Alt</button></div>
+      <div class="satir"><button class="k" id="ortho">Ortografik</button><button class="k" id="sigdir">Sığdır (F)</button></div>
+      <label>Kenar çizgileri <input id="kenar" type="checkbox" checked></label>
+      <label>Döndür <input id="donder" type="checkbox"></label>
+      <label>Izgara <input id="izgaraG" type="checkbox"></label>
+      <h4>İnceleme</h4>
+      <label>Gövde saydam <input id="saydam" type="range" min="0" max="90" value="0"></label>
+      <label>Patlatma <input id="patlat" type="range" min="0" max="100" value="0"></label>
+      <div class="satir"><button class="k" id="icGor">İçini göster</button><button class="k" id="sifirla">Sıfırla</button></div>
+      <h4>Kesit</h4>
+      <div class="satir"><button class="k on" data-k="yok">Kapalı</button><button class="k" data-k="x">X</button><button class="k" data-k="y">Y</button><button class="k" data-k="z">Z</button><button class="k" id="ters">Ters</button></div>
+      <label>Konum <input id="kesit" type="range" min="0" max="1000" value="500"></label>
+      <div id="kesitDeger" style="color:var(--mut);font-size:12px"></div>
+    </div>
+    <div id="parcaPanel" class="yuzen">
+      <header><b>Parçalar</b><div style="color:var(--mut);font-size:12px">Renk kutusu: göster/gizle · Ad: seç</div></header>
+      <div class="ic">
+        <div class="grup"><span>Basılacak</span></div><div id="liste-bas"></div>
+        <div class="grup"><span>Referans (basılmaz)</span></div><div id="liste-ref"></div>
+      </div>
+    </div>
+    <div id="secimKutu" class="yuzen"><b id="secAd"></b><span id="secNot"></span></div>
+    <div id="ipucu">Sol tık: döndür · Sağ tık: kaydır · Tekerlek: imlece yakınlaş · Çift tık: dönme merkezi · Tık: parça seç</div>
+  </div>
+</main>
+
+<!-- ============ ELEKTRONİK ============ -->
+<main class="sayfa" id="s-elektronik">
+  <div class="duzen">
+    <div id="semaAlan">
+      <div id="semaUst">
+        <h3>Güç ve ses bağlantı şeması</h3>
+        <div class="mod-sec" id="modSec" role="group" aria-label="Akım yolu">
+          <button data-m="calis" class="on">Çalışma</button><button data-m="sarj">Şarj</button><button data-m="ikisi">Şarj + çalışma</button><button data-m="yok">Akış kapalı</button>
+        </div>
+      </div>
+      <div id="modAciklama"></div>
+      <div id="semaKap"><svg id="sema" viewBox="20 88 1372 490" role="img" aria-label="USB-C, TP4056, 18650, SW1, TPS61088, XH-A158 ve iki hoparlörün bağlantı şeması"></svg></div>
+    </div>
+    <aside id="elkPanel">
+      <div id="detay"></div>
+      <h3 style="font-size:15px;margin:18px 0 6px">Bağlantı listesi</h3>
+      <table id="baglanti"></table>
+    </aside>
+  </div>
+  <div id="netIpucu"></div>
+</main>
+
+<!-- ============ MALZEME ============ -->
+<main class="sayfa" id="s-malzeme">
+  <div class="kap">
+    <div class="ust-baslik">
+      <div><h2>Malzeme listesi</h2><p>Elektronik modüller, mekanik bağlantı elemanları ve basılacak parçalar. İşaretlediklerin bu tarayıcıda hatırlanır.</p></div>
+      <div class="filtre" id="bomFiltre"><button data-f="hepsi" class="on">Hepsi</button><button data-f="elektronik">Elektronik</button><button data-f="mekanik">Mekanik</button><button data-f="baski">Baskı</button><button data-f="al">Alınacak</button></div>
+    </div>
+    <div class="ozetSatir" id="bomOzet"></div>
+    <div class="kart" style="padding:4px 6px;overflow-x:auto"><table id="bomTablo"></table></div>
+  </div>
+</main>
+
+<!-- ============ BASKI & MONTAJ ============ -->
+<main class="sayfa" id="s-montaj">
+  <div class="kap">
+    <div class="ust-baslik"><div><h2>Baskı ve montaj</h2><p>Önce arka kapağı bas (yaklaşık 1 saat): USB-C, rocker ve vida deliklerini gerçek parçalarla dene.</p></div></div>
+    <div class="iki">
+      <div class="zaman">
+        <div class="kart zad"><span class="no">1</span><b>Sıcak gömme somunlar</b><p>Gövdenin arka kenarındaki 6 dikmeye (4 köşe, alt orta, üst orta) M3 sıcak gömme somunu (Ø4 delik, 6 mm derin) havyayla, ağızla aynı hizaya gelene kadar bas.</p></div>
+        <div class="kart zad"><span class="no">2</span><b>Hoparlörler</b><p>Hoparlörün ön yüz kenarına ince keçe/köpük bant yapıştır. Lehim ucu ortaya bakacak şekilde köşe deliklerini 4 pime geçir, arkadan 4 × M3 × 25 kendinden kılavuzlu vida + geniş pul (Ø9) ile sık. Kabloları önce lehimle.</p></div>
+        <div class="kart zad"><span class="no">3</span><b>XH-A158</b><p>Pot milini üst yüzden ~8,6 mm çıkacak boyda kes. Kartı bileşen yüzü öne bakacak şekilde, mil tavandaki delikten çıkana kadar yukarı it; arka kapak açıkken üst iki deliğinden 2 × M2,5 × 6 kendinden kılavuzlu vidayla askılara tak; basılan ses düğmesini mile bastır. Hoparlörleri karttan önce, yan yatırarak yerleştir.</p></div>
+        <div class="kart zad"><span class="no">4</span><b>Taban modülleri</b><p>Pil tutucuyu raylara, TPS61088 ve TP4056'yı çitlerine çift taraflı bantla yapıştır. Boost çıkışını önce 5,0 V'a ayarla.</p></div>
+        <div class="kart zad"><span class="no">5</span><b>Arka kapak</b><p>USB-C soketi ve rocker'ı dışarıdan kapağa bastırarak kilitle, kablolarını şemaya göre lehimle. Kapağı 6 × M3 × 8 ile kapat; önce köşeleri, sonra ortadakileri sık.</p></div>
+        <div class="kart zad"><span class="no">6</span><b>Ayaklar ve test</b><p>Alttaki 4 cebe Ø10 lastik ayak yapıştır. Anahtar kapalıyken şarj et, sonra aç ve eşleştir.</p></div>
+      </div>
+      <div>
+        <div class="kart" style="padding:14px 16px;margin-bottom:14px">
+          <h3 style="font-size:16px;margin-bottom:8px">Baskı ayarları</h3>
+          <table class="baski">
+            <tr><td>Malzeme</td><td>PETG (önerilen) ya da PLA</td></tr>
+            <tr><td>Katman</td><td>0,2 mm</td></tr>
+            <tr><td>Duvar / dolgu</td><td>3 duvar · %15–20 gyroid</td></tr>
+            <tr><td>Gövde</td><td>Ön yüzü tablada, destek yok (219 × 74 mm taban, 220 mm tabla yeter; köşe payı dar)</td></tr>
+            <tr><td>Arka kapak</td><td>Dış yüzü tablada, destek yok</td></tr>
+          </table>
+        </div>
+        <div class="uyari"><b>Tabla boyu:</b> gövde 219 mm genişliğinde. 220 × 220 tablada sığar ama etek/brim kullanma; 200 mm'lik tabla için genişlik parametreyle düşürülebilir (hoparlörleri ortadaki boşluğa yaklaştırarak).</div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ============ İNDİR ============ -->
+<main class="sayfa" id="s-indir">
+  <div class="kap">
+    <div class="ust-baslik"><div><h2>İndir</h2><p>STL dosyaları sayfadaki modelden üretilir (0,01 mm çözünürlük). STEP ve CadQuery kaynağı yerel klasörde.</p></div></div>
+    <div class="iki">
+      <div class="kart indKart">
+        <h3>Basılacak parçalar</h3>
+        <p>Dilimleyiciye doğrudan at; parçalar montaj konumunda, dilimleyicide yatırman gerekir.</p>
+        <div id="indBas" style="display:grid;gap:6px"></div>
+        <div id="indDurum"></div>
+      </div>
+      <div class="kart indKart">
+        <h3>Kaynak dosyalar</h3>
+        <p>Parametreler <code>case.py</code> içindeki <code>P</code> sözlüğünde. Değiştir, çalıştır, <code>pack.py</code> ile bu sayfayı yenile.</p>
+        <table>
+          <tr><td>Kaynak</td><td><code>Documents\bt-hoparlor\mechanical\case.py</code></td></tr>
+          <tr><td>STEP + STL</td><td><code>Documents\bt-hoparlor\out\</code></td></tr>
+          <tr><td>Referans STEP</td><td><code>mechanical\ref\</code> (pil tutucu, 18650, TPS61088, TP4056, USB-C, rocker)</td></tr>
+          <tr><td>Üretim</td><td><code>py -3.12 case.py</code> → <code>py -3.12 pack.py</code></td></tr>
+        </table>
+        <div id="indRef" style="display:grid;gap:6px"></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script src="models.js"></script>
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+{
+const $ = id => document.getElementById(id);
+const P = window.SAHNE || {};
+
+/* ---------------- parça tanımları ---------------- */
+const PARCA = [
+  {id:"govde", ad:"Gövde", renk:"#3a3d44", bas:1, not:"219 × 73,5 × 59 mm · ön yüz tablada · 6 × M3 somun", pat:[0,0,70]},
+  {id:"arka_kapak", ad:"Arka kapak", renk:"#f1efea", bas:1, not:"2,5 mm · USB-C Ø12,2 · rocker 8,8 × 13,2 · 6 × Ø3,4", pat:[0,60,0]},
+  {id:"ses_dugmesi", ad:"Ses düğmesi", renk:"#f1efea", bas:1, not:"Ø32 × 10 · tırtıllı kenar, gösterge çizgisi · Ø6 yarıklı mil yuvası", pat:[0,0,60]},
+  {id:"ref_hoparlor_sol", ad:"Hoparlör sol", renk:"#5b5e66", not:"8 Ω 5 W kutu modül · 99,5 × 44,8 × 21,3 · 2 × Ø35 sürücü · 4 × Ø6,3 delik (90 × 36)", pat:[0,-35,0]},
+  {id:"ref_hoparlor_sol_zar", ad:"", renk:"#22252a", gizliListe:1, es:"ref_hoparlor_sol", pat:[0,-35,0]},
+  {id:"ref_hoparlor_sag", ad:"Hoparlör sağ", renk:"#5b5e66", not:"8 Ω 5 W kutu modül · 99,5 × 44,8 × 21,3 · lehim ucu ortada", pat:[0,-35,0]},
+  {id:"ref_hoparlor_sag_zar", ad:"", renk:"#22252a", gizliListe:1, es:"ref_hoparlor_sag", pat:[0,-35,0]},
+  {id:"ref_xh_kart", ad:"XH-A158 amfi", renk:"#2f8f4e", not:"PAM8403 BT 5.0 · 45 × 42 · dik, mil yukarı · pot somunu + 2 vida", pat:[0,0,35]},
+  {id:"ref_xh_parca", ad:"", renk:"#b8b2a6", gizliListe:1, es:"ref_xh_kart", pat:[0,0,35]},
+  {id:"ref_pil_tutucu", ad:"18650 tutucu", renk:"#2a2b2f", not:"80 × 21 × 24 · iki ray üstünde", pat:[0,0,0]},
+  {id:"ref_pil_18650", ad:"18650 pil", renk:"#2f7fe0", not:"Ø18 × 65", pat:[0,0,0]},
+  {id:"ref_tps61088", ad:"TPS61088 yükseltici", renk:"#202124", not:"47,5 × 16,5 · 3,7 → 5,0 V", pat:[0,0,0]},
+  {id:"ref_tp4056", ad:"TP4056 şarj", renk:"#2b5aa8", not:"29 × 17 · DW01A + FS8205A korumalı", pat:[0,0,0]},
+  {id:"ref_usbc", ad:"USB-C panel soket", renk:"#26272b", not:"Ø13,8 flanş, Ø12,2 delik", pat:[0,60,0]},
+  {id:"ref_anahtar", ad:"Rocker anahtar", renk:"#1d1e21", not:"10 × 15 · 8,8 × 13,2 kesim · siyah çerçeve, kırmızı tuş", pat:[0,60,0]},
+  {id:"ref_anahtar_tus", ad:"", renk:"#c9372c", gizliListe:1, es:"ref_anahtar", pat:[0,60,0]},
+];
+const byId = Object.fromEntries(PARCA.map(p => [p.id, p]));
+
+/* ---------------- sekmeler ---------------- */
+const SAYFALAR = ["genel","model","elektronik","malzeme","montaj","indir"];
+let aktif = "";
+function git() {
+  const h = location.hash.slice(1);
+  const s = SAYFALAR.includes(h) ? h : "genel";
+  aktif = s;
+  document.querySelectorAll(".sayfa").forEach(e => e.classList.toggle("on", e.id === "s-" + s));
+  document.querySelectorAll("#sekmeler a").forEach(a => a.classList.toggle("on", a.dataset.s === s));
+  if (s === "genel") sahneTasi("heroYuva", true);
+  if (s === "model") sahneTasi("modelYuva", false);
+}
+addEventListener("hashchange", git);
+
+/* ---------------- 3B sahne ---------------- */
+const azalt = matchMedia("(prefers-reduced-motion: reduce)");
+const renderer = new THREE.WebGLRenderer({antialias:true, alpha:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.localClippingEnabled = true;
+renderer.domElement.style.opacity = 0; renderer.domElement.style.transition = "opacity .5s ease";
+const sahne = new THREE.Scene();
+const kok = new THREE.Group(); kok.rotation.x = -Math.PI/2; sahne.add(kok);   // CAD Z yukarı
+sahne.add(new THREE.HemisphereLight(0xffffff, 0x8a8478, 1.6));
+const g1 = new THREE.DirectionalLight(0xffffff, 1.8); g1.position.set(180, 260, 300); sahne.add(g1);
+const g2 = new THREE.DirectionalLight(0xffffff, .7); g2.position.set(-250, 120, -220); sahne.add(g2);
+const MERKEZ = new THREE.Vector3(0, 30, -38);
+let kamP = new THREE.PerspectiveCamera(35, 1, 1, 5000);
+let kamO = new THREE.OrthographicCamera(-1, 1, 1, -1, -5000, 5000);
+let kam = kamP;
+const kontrol = new OrbitControls(kam, renderer.domElement);
+kontrol.target.copy(MERKEZ); kontrol.enableDamping = true; kontrol.dampingFactor = .12;
+kontrol.enableZoom = false; kontrol.screenSpacePanning = true;
+kontrol.rotateSpeed = .8; kontrol.panSpeed = .9;
+const izgara = new THREE.GridHelper(400, 40, 0x999999, 0xbbbbbb); izgara.visible = false; sahne.add(izgara);
+
+const nesne = {};       // id -> {mesh, kenar, taban:Vector3}
+const kesitDuz = new THREE.Plane(new THREE.Vector3(1,0,0), 0);
+let kesitAcik = false;
+
+function b64bytes(s){ const b = atob(s), u = new Uint8Array(b.length); for (let i=0;i<b.length;i++) u[i]=b.charCodeAt(i); return u; }
+async function coz(m) {
+  const ds = new Blob([b64bytes(m.b64)]).stream().pipeThrough(new DecompressionStream("gzip"));
+  const buf = await new Response(ds).arrayBuffer();
+  const dv = new DataView(buf), nv = dv.getUint32(0, true), ni = dv.getUint32(4, true);
+  const q = new Int32Array(buf, 8, nv*3), idx = new Uint32Array(buf, 8 + nv*12, ni);
+  const pos = new Float32Array(nv*3); for (let i=0;i<pos.length;i++) pos[i] = q[i]/100;
+  return {pos, idx};
+}
+const veri = {};
+async function yukle() {
+  const M = window.MODELLER;
+  if (!M) { $("yukleniyor").textContent = "Model dosyası yüklenemedi."; return; }
+  const liste = PARCA.filter(p => M[p.id]);
+  const cozulen = await Promise.all(liste.map(p => coz(M[p.id])));
+  liste.forEach((p, i) => { veri[p.id] = cozulen[i]; });
+  for (const p of liste) {
+    const {pos, idx} = veri[p.id];
+    let geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setIndex(new THREE.BufferAttribute(idx, 1));
+    geo = toCreasedNormals(geo, Math.PI/7);
+    const mat = new THREE.MeshStandardMaterial({color:p.renk, roughness: p.bas ? .62 : .5, metalness: p.bas ? .02 : .15,
+      clippingPlanes:[kesitDuz], clipShadows:true, side:THREE.DoubleSide, polygonOffset:true, polygonOffsetFactor: p.id === "arka_kapak" ? 1.5 : p.bas ? 1 : 2, polygonOffsetUnits: p.id === "arka_kapak" ? 3 : p.bas ? 1 : 6});
+    const mesh = new THREE.Mesh(geo, mat); mesh.userData.id = p.es || p.id;
+    const ken = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28),
+      new THREE.LineBasicMaterial({color: p.bas ? 0x111111 : 0x2a2a2a, transparent:true, opacity: p.bas ? .35 : .18, clippingPlanes:[kesitDuz]}));
+    if (p.bas) { mesh.renderOrder = 2; ken.renderOrder = 3; }
+    const g = new THREE.Group(); g.add(mesh, ken);
+    nesne[p.id] = {g, mesh, ken, mat};
+  }
+  listeKur(); kesitGuncelle(); uygula();
+  for (const n of Object.values(nesne)) kok.add(n.g);
+  renderer.compile(sahne, kam);
+  $("yukleniyor").style.display = "none";
+  requestAnimationFrame(() => renderer.domElement.style.opacity = 1);
+}
+
+function sahneTasi(yuvaId, hero) {
+  const y = $(yuvaId);
+  if (renderer.domElement.parentNode !== y) y.appendChild(renderer.domElement);
+  heroMod = hero;
+  boyut();
+}
+let heroMod = true;
+function boyut() {
+  const el = renderer.domElement.parentNode; if (!el) return;
+  const w = el.clientWidth || 1, h = el.clientHeight || 1;
+  renderer.setSize(w, h, false); renderer.domElement.style.width = "100%"; renderer.domElement.style.height = "100%";
+  kamP.aspect = w/h; kamP.updateProjectionMatrix();
+  const s = kamO.userData.s || 150; kamO.left = -s*w/h; kamO.right = s*w/h; kamO.top = s; kamO.bottom = -s; kamO.updateProjectionMatrix();
+}
+const ro = new ResizeObserver(boyut);
+ro.observe($("heroYuva")); ro.observe($("modelYuva"));
+
+const YON = {iso:[1,.75,1.25], on:[0,0,1], arka:[0,0,-1], ust:[0,1,.0001], alt:[0,-1,.0001], yan:[1,0,0]};
+let gecis = null, zoomHedef = null;
+kamP.position.copy(MERKEZ).addScaledVector(new THREE.Vector3(...YON.iso).normalize(), 470); kontrol.update();
+function gorunum(v) {
+  const d = new THREE.Vector3(...YON[v]).normalize();
+  const hedefPoz = MERKEZ.clone().addScaledVector(d, 470);
+  kamO.userData.s = 110; kamO.zoom = 1; boyut(); zoomHedef = null;
+  if (azalt.matches || !nesne.govde) { kam.position.copy(hedefPoz); kontrol.target.copy(MERKEZ); kontrol.update(); return; }
+  gecis = {t:0, p0:kam.position.clone(), h0:kontrol.target.clone(), p1:hedefPoz, h1:MERKEZ.clone()};
+}
+function odakla(nokta) {
+  zoomHedef = null;
+  const kay = nokta.clone().sub(kontrol.target);
+  gecis = {t:0, p0:kam.position.clone(), h0:kontrol.target.clone(), p1:kam.position.clone().add(kay), h1:nokta.clone()};
+}
+document.querySelectorAll("[data-v]").forEach(b => b.onclick = () => gorunum(b.dataset.v));
+$("sigdir").onclick = () => gorunum("iso");
+addEventListener("keydown", e => { if (aktif==="model" && (e.key==="f"||e.key==="F") && !e.target.closest("input")) gorunum("iso"); });
+$("ortho").onclick = () => {
+  const yeni = kam === kamP ? kamO : kamP;
+  yeni.position.copy(kam.position); yeni.quaternion.copy(kam.quaternion);
+  kam = yeni; kontrol.object = kam; $("ortho").classList.toggle("on", kam === kamO); boyut(); kontrol.update();
+};
+
+/* ---------------- liste, görünürlük, seçim ---------------- */
+const gizli = new Set(); let secili = null;
+function listeKur() {
+  const sat = p => `<div class="parca" data-id="${p.id}"><i class="renk" style="background:${p.renk}"></i><span>${p.ad}</span><small>${p.bas ? "STL" : ""}</small></div>`;
+  $("liste-bas").innerHTML = PARCA.filter(p => p.bas).map(sat).join("");
+  $("liste-ref").innerHTML = PARCA.filter(p => !p.bas && !p.gizliListe).map(sat).join("");
+  document.querySelectorAll(".parca").forEach(el => {
+    el.querySelector(".renk").onclick = e => { e.stopPropagation(); const id = el.dataset.id; gizli.has(id) ? gizli.delete(id) : gizli.add(id); uygula(); };
+    el.onclick = () => sec(el.dataset.id === secili ? null : el.dataset.id);
+  });
+}
+function sec(id) {
+  secili = id;
+  document.querySelectorAll(".parca").forEach(el => el.classList.toggle("secili", el.dataset.id === id));
+  for (const [k, n] of Object.entries(nesne)) {
+    const ana = byId[k].es || k;
+    n.mat.emissive.set(id && ana === id ? 0x5a3208 : 0x000000);
+  }
+  const kutu = $("secimKutu");
+  if (id) { $("secAd").textContent = byId[id].ad; $("secNot").textContent = byId[id].not || ""; kutu.style.display = "block"; }
+  else kutu.style.display = "none";
+}
+function uygula() {
+  const k = +$("patlat").value / 100, saydam = +$("saydam").value / 100;
+  for (const [id, n] of Object.entries(nesne)) {
+    const p = byId[id], ana = p.es || id;
+    n.g.visible = !gizli.has(ana);
+    n.g.position.set(p.pat[0]*k, p.pat[1]*k, p.pat[2]*k);
+    n.ken.visible = $("kenar").checked;
+    if (id === "govde" || id === "arka_kapak") {
+      n.mat.transparent = saydam > 0; n.mat.opacity = 1 - saydam; n.mat.depthWrite = saydam < .3;
+      n.ken.material.opacity = .35 * (1 - saydam*.6);
+    }
+  }
+  document.querySelectorAll(".parca").forEach(el => el.classList.toggle("gizli", gizli.has(el.dataset.id)));
+}
+["patlat","saydam","kenar"].forEach(i => $(i).addEventListener("input", uygula));
+$("izgaraG").onchange = e => izgara.visible = e.target.checked;
+$("icGor").onclick = () => { $("saydam").value = 75; $("patlat").value = 0; uygula(); gorunum("iso"); };
+$("sifirla").onclick = () => { $("saydam").value = 0; $("patlat").value = 0; gizli.clear(); sec(null); kesitMod("yok"); uygula(); gorunum("iso"); };
+
+const ray = new THREE.Raycaster(); let basla = null;
+renderer.domElement.addEventListener("pointerdown", e => basla = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!basla || heroMod || Math.hypot(e.clientX-basla[0], e.clientY-basla[1]) > 4) return;
+  const vur = vurus(e);
+  sec(vur ? vur.object.userData.id : null);
+});
+
+function vurus(e) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1), kam);
+  const hedef = Object.values(nesne).filter(n => n.g.visible).map(n => n.mesh);
+  return ray.intersectObjects(hedef).find(h => (!kesitAcik || kesitDuz.distanceToPoint(h.point) >= 0) && !(h.object.material.transparent && h.object.material.opacity < .5));
+}
+const v1 = new THREE.Vector3(), v2 = new THREE.Vector3();
+function imlecNoktasi(e, poz, hed) {
+  // imlecin altındaki model noktası, yoksa hedef derinliğindeki düzlem
+  const v = vurus(e); if (v) return v.point.clone();
+  const yon = v1.subVectors(hed, poz).normalize();
+  const duz = new THREE.Plane().setFromNormalAndCoplanarPoint(yon, hed);
+  return ray.ray.intersectPlane(duz, new THREE.Vector3()) || hed.clone();
+}
+renderer.domElement.addEventListener("wheel", e => {
+  if (heroMod) return;                       // ana sayfada sayfa kaysın
+  e.preventDefault();
+  let dy = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1);
+  dy = Math.max(-120, Math.min(120, dy));    // tek adımda en fazla ~%17
+  const f = Math.exp(dy * .0015);
+  gecis = null;
+  if (kam === kamO) {
+    const r = renderer.domElement.getBoundingClientRect();
+    const ndc = new THREE.Vector3((e.clientX-r.left)/r.width*2-1, -(e.clientY-r.top)/r.height*2+1, 0);
+    const once = ndc.clone().unproject(kamO);
+    kamO.zoom = Math.max(.3, Math.min(60, kamO.zoom / f)); kamO.updateProjectionMatrix();
+    const sonra = ndc.clone().unproject(kamO).sub(once).negate();
+    kamO.position.add(sonra); kontrol.target.add(sonra);
+    return;
+  }
+  const poz = zoomHedef ? zoomHedef.poz : kam.position.clone();
+  const hed = zoomHedef ? zoomHedef.hed : kontrol.target.clone();
+  const P = imlecNoktasi(e, kam.position, kontrol.target);
+  const bak = v2.subVectors(hed, poz).normalize().clone();
+  let uz = poz.distanceTo(P), k = f;
+  if (uz * k < 8) k = 8 / uz;                // yüzeye 8 mm'den fazla yaklaşma
+  if (poz.distanceTo(MERKEZ) * k > 1600 && k > 1) k = Math.max(1, 1600 / poz.distanceTo(MERKEZ));
+  const yeniPoz = P.clone().add(poz.clone().sub(P).multiplyScalar(k));
+  const derin = Math.max(6, P.clone().sub(yeniPoz).dot(bak));   // dönme merkezi imleç derinliğinde, bakış yönü değişmez
+  zoomHedef = {poz: yeniPoz, hed: yeniPoz.clone().addScaledVector(bak, derin)};
+}, {passive:false});
+kontrol.addEventListener("start", () => { zoomHedef = null; gecis = null; });
+renderer.domElement.addEventListener("dblclick", e => { const v = vurus(e); odakla(v ? v.point : MERKEZ); });
+
+/* ---------------- kesit ---------------- */
+let kesitEks = "yok", kesitTers = false;
+const ARALIK = {x:[-112,112], y:[-2,82], z:[-1,75]};
+function kesitMod(m) {
+  kesitEks = m; kesitAcik = m !== "yok";
+  document.querySelectorAll("[data-k]").forEach(b => b.classList.toggle("on", b.dataset.k === m));
+  kesitGuncelle();
+}
+function kesitGuncelle() {
+  if (!kesitAcik) { kesitDuz.normal.set(0,1,0); kesitDuz.constant = 1e5; $("kesitDeger").textContent = ""; return; }
+  const [a, b] = ARALIK[kesitEks]; const v = a + (b - a) * $("kesit").value / 1000;
+  // CAD → dünya: X→X, Y→−Z, Z→Y. Görünen taraf: koordinatı v'den küçük olan
+  const n = {x:new THREE.Vector3(-1,0,0), y:new THREE.Vector3(0,0,1), z:new THREE.Vector3(0,-1,0)}[kesitEks];
+  if (kesitTers) n.negate();
+  kesitDuz.normal.copy(n);
+  const nokta = {x:new THREE.Vector3(v,0,0), y:new THREE.Vector3(0,0,-v), z:new THREE.Vector3(0,v,0)}[kesitEks];
+  kesitDuz.constant = -n.dot(nokta);
+  $("kesitDeger").textContent = `${kesitEks.toUpperCase()} = ${v.toFixed(1)} mm`;
+}
+document.querySelectorAll("[data-k]").forEach(b => b.onclick = () => kesitMod(b.dataset.k));
+$("ters").onclick = () => { kesitTers = !kesitTers; $("ters").classList.toggle("on", kesitTers); kesitGuncelle(); };
+$("kesit").addEventListener("input", kesitGuncelle);
+
+/* ---------------- döngü ---------------- */
+function dongu() {
+  requestAnimationFrame(dongu);
+  const don = (heroMod && !azalt.matches) || $("donder").checked;
+  kontrol.autoRotate = don; kontrol.autoRotateSpeed = .9;
+  if (gecis) {
+    gecis.t = Math.min(1, gecis.t + .07); const k = 1 - (1 - gecis.t) ** 3;
+    kam.position.lerpVectors(gecis.p0, gecis.p1, k); kontrol.target.lerpVectors(gecis.h0, gecis.h1, k);
+    if (gecis.t >= 1) gecis = null;
+  }
+  if (zoomHedef) {
+    kam.position.lerp(zoomHedef.poz, .2); kontrol.target.lerp(zoomHedef.hed, .2);
+    if (kam.position.distanceTo(zoomHedef.poz) < .01) zoomHedef = null;
+  }
+  kontrol.update();
+  const uzak = kam.position.distanceTo(kontrol.target);
+  if (kam === kamP) { const n = Math.max(.05, uzak / 300); if (Math.abs(kamP.near - n) > n * .2) { kamP.near = n; kamP.far = Math.max(3000, uzak * 20); kamP.updateProjectionMatrix(); } }
+  if (renderer.domElement.parentNode && renderer.domElement.parentNode.closest(".sayfa.on")) renderer.render(sahne, kam);
+}
+
+/* ---------------- elektronik: işlevsel şema ---------------- */
+const NET = {
+  vbus:{k:"VBUS", ad:"VBUS", r:"--tel-art", v:"5 V", not:"USB-C → TP4056 IN+. Yalnızca şarj kablosu takılıyken var.", seg:[[[190,150],[300,150]]], e:[245,140]},
+  gin:{k:"GND", ad:"GND · giriş / pil −", r:"--tel-gnd", v:"0 V", not:"USB GND ve pil eksisi. TP4056 kartında IN− ile B− aynı nokta.", seg:[[[300,190],[190,190]],[[200,430],[200,340],[300,340]]], e:[245,180]},
+  batp:{k:"BAT+", ad:"BAT+", r:"--tel-art", v:"3,0–4,2 V", not:"18650 artısı → TP4056 B+. Pil yalnızca B+ / B−'ye bağlanır, yük buraya bağlanmaz.", seg:[[[110,430],[110,300],[300,300]]], e:[160,290]},
+  outp:{ad:"OUT+", r:"--tel-art", v:"3,0–4,2 V", not:"TP4056 korumalı çıkışı → SW1. Pil aşırı boşalırsa DW01A bu çıkışı keser.", seg:[[[520,150],[590,150]]], e:[553,140]},
+  swp:{ad:"SW1 → IN+", r:"--tel-art", v:"3,0–4,2 V", not:"SW1 açıkken yükselticinin girişi.", seg:[[[680,150],[760,150]]], e:[720,140]},
+  gsys:{k:"GND", ad:"GND · sistem", r:"--tel-gnd", v:"0 V", not:"TP4056 OUT− (koruma FET'inden sonra) → yükseltici IN− → yükseltici OUT− → XH-A158 GND. Yükseltici kartında IN− ve OUT− ortak.", seg:[[[1040,340],[960,340]],[[760,340],[520,340]]], e:[640,330]},
+  v5:{k:"+5 V", ad:"+5 V", r:"--tel-art", v:"5,0 V", not:"TPS61088 çıkışı → XH-A158 5V. Bağlamadan önce multimetreyle 5,0 V'a ayarla.", seg:[[[960,150],[1040,150]]], e:[1000,140]},
+  lp:{ad:"L+", r:"--tel-l1", v:"ses", not:"Sol hoparlör artısı.", seg:[[[1240,180],[1300,180]]], e:[1270,172], ses:1},
+  lm:{ad:"L−", r:"--tel-l2", v:"ses", not:"Sol hoparlör eksisi. GND değildir (köprü çıkış).", seg:[[[1240,240],[1300,240]]], e:[1270,232], ses:1},
+  rp:{ad:"R+", r:"--tel-r1", v:"ses", not:"Sağ hoparlör artısı.", seg:[[[1240,350],[1300,350]]], e:[1270,342], ses:1},
+  rm:{ad:"R−", r:"--tel-r2", v:"ses", not:"Sağ hoparlör eksisi. GND değildir (köprü çıkış).", seg:[[[1240,410],[1300,410]]], e:[1270,402], ses:1},
+};
+// 1: çizim yönünde akış, -1: ters, 0: yok; dizi: segment başına
+const MODLAR = {
+  calis:{ad:"Çalışma", sw:1, not:"SW1 açık, USB takılı değil. Pil → TP4056 koruma → SW1 → 5 V yükseltici → amfi → hoparlörler.",
+    a:{batp:1, outp:1, swp:1, v5:1, gsys:1, gin:[0,-1], lp:1, lm:1, rp:1, rm:1}},
+  sarj:{ad:"Şarj", sw:0, not:"USB takılı, SW1 kapalı (önerilen). TP4056 pili 4,2 V'a kadar sabit akım / sabit gerilimle doldurur.",
+    a:{vbus:1, gin:[1,1], batp:-1}},
+  ikisi:{ad:"Şarj + çalışma", sw:1, not:"Çalışır ama önerilmez: yük akımı da TP4056'dan geçtiği için şarj bitişi algılanamayabilir ve pil sürekli doldurulmaya çalışılır. Şarj ederken SW1'i kapat.",
+    a:{vbus:1, gin:[1,1], batp:-1, outp:1, swp:1, v5:1, gsys:1, lp:1, lm:1, rp:1, rm:1}},
+  yok:{ad:"Akış kapalı", sw:0, not:"Akım animasyonu kapalı. Bir kabloya ya da modüle gel, bağlı olduğu yerler vurgulanır.", a:{}},
+};
+const BLK = {
+  usb:{ad:"USB-C soket", x:40, y:110, w:150, h:120, alt:["panel tipi","şarj girişi 5 V"], parca:"ref_usbc",
+    pin:[["VBUS",190,150,"r","vbus"],["GND",190,190,"r","gin"]],
+    rol:"Arka kapakta, Ø12,2 delikte tırnakla kilitlenir. İki kablolu: yalnızca VBUS ve GND.",
+    not:["İçinde 5,1 kΩ CC dirençleri yoksa C–C kabloyla şarj olmaz; A–C kablo kullan."]},
+  tp:{ad:"TP4056", x:300, y:100, w:220, h:280, alt:["korumalı Li-ion şarj","DW01A + FS8205A","şarj akımı genelde 1 A"], parca:"ref_tp4056",
+    pin:[["IN+",300,150,"l","vbus"],["IN−",300,190,"l","gin"],["B+",300,300,"l","batp"],["B−",300,340,"l","gin"],["OUT+",520,150,"r","outp"],["OUT−",520,340,"r","gsys"]],
+    rol:"Pili USB'den doldurur; DW01A + FS8205A aşırı şarj, aşırı deşarj, aşırı akım ve kısa devreye karşı korur.",
+    not:["Pil B+ / B−'ye, yük OUT+ / OUT−'ye bağlanır.","Kırmızı LED şarj oluyor, mavi/yeşil LED doldu."]},
+  bat:{ad:"18650 pil", x:60, y:430, w:190, h:135, alt:["3,7 V tek hücre"], parca:"ref_pil_18650",
+    pin:[["+",110,430,"t","batp"],["−",200,430,"t","gin"]],
+    rol:"Tek hücre Li-ion, kasada 80 mm'lik yaylı tutucuda.",
+    not:["Şemada LiPo yazıyordu; kasa 18650 + tutucuya göre çizildi.","Kutuplamayı bağlamadan önce kontrol et: ters bağlantı modülleri bozar."]},
+  sw:{ad:"SW1 rocker", x:572, y:104, w:126, h:84, alt:[], parca:"ref_anahtar", ince:1,
+    pin:[["",590,150,"x","outp"],["",680,150,"x","swp"]],
+    rol:"Açma / kapama. Yalnızca artı hattı keser; eksi doğrudan geçer.",
+    not:["Arka kapakta 8,8 × 13,2 kesim.","Şarj ederken kapalı olsun."]},
+  boost:{ad:"TPS61088", x:760, y:100, w:200, h:280, alt:["yükseltici","3,7 V → 5,0 V","çıkış trimpotla ayarlı"], parca:"ref_tps61088",
+    pin:[["IN+",760,150,"l","swp"],["IN−",760,340,"l","gsys"],["OUT+",960,150,"r","v5"],["OUT−",960,340,"r","gsys"]],
+    rol:"Pil gerilimini amfinin istediği 5 V'a yükseltir.",
+    not:["XH-A158'e bağlamadan önce çıkışı multimetreyle 5,0 V'a ayarla.","Üstündeki USB-A çıkışı kullanılmıyor."]},
+  xh:{ad:"XH-A158", x:1040, y:100, w:200, h:400, alt:["PAM8403 · Bluetooth 5.0","2 × 3 W D sınıfı","köprü (BTL) çıkış"], parca:"ref_xh_kart",
+    pin:[["5V",1040,150,"l","v5"],["GND",1040,340,"l","gsys"],["L+",1240,180,"r","lp"],["L−",1240,240,"r","lm"],["R+",1240,350,"r","rp"],["R−",1240,410,"r","rm"]],
+    rol:"Bluetooth alıcı + stereo amfi. Ses düğmesi (pot) kasanın üstünde; kart üzerindeki önceki/sonraki tuşları kasanın içinde kalır.",
+    not:["Çıkışlar köprü tipidir: L− ve R− GND değildir, birbirine ya da GND'ye bağlama.","5 V girişi kırmızı JST'den."]},
+  hl:{ad:"Sol hoparlör", x:1288, y:150, w:96, h:120, alt:[], parca:"ref_hoparlor_sol", hop:[180,240],
+    pin:[["+",1300,180,"x","lp"],["−",1300,240,"x","lm"]], rol:"8 Ω 5 W kutu modül, 99,5 × 44,8 × 21,3 mm, 2 yuvarlak sürücü. Ön duvarda 4 pime M3 × 25 + pul ile.", not:["Yalnızca L+ / L−'ye bağlanır."]},
+  hr:{ad:"Sağ hoparlör", x:1288, y:320, w:96, h:120, alt:[], parca:"ref_hoparlor_sag", hop:[350,410],
+    pin:[["+",1300,350,"x","rp"],["−",1300,410,"x","rm"]], rol:"8 Ω 5 W kutu modül, 99,5 × 44,8 × 21,3 mm, 2 yuvarlak sürücü.", not:["Yalnızca R+ / R−'ye bağlanır."]},
+};
+const NS = "http://www.w3.org/2000/svg";
+const sema = $("sema");
+function el(ad, at, ebeveyn) { const e = document.createElementNS(NS, ad); for (const k in at) e.setAttribute(k, at[k]); (ebeveyn || sema).appendChild(e); return e; }
+function yazi(x, y, t, sinif, ebeveyn, hiza) { const e = el("text", {x, y, class: sinif || "", "text-anchor": hiza || "middle"}, ebeveyn); e.textContent = t; return e; }
+const yol = pts => "M" + pts.map(p => p.join(",")).join("L");
+let modAktif = "calis", secBlk = null, secNet = null;
+
+function semaCiz() {
+  sema.innerHTML = "";
+  // teller
+  for (const [id, n] of Object.entries(NET)) {
+    n.seg.forEach((pts, i) => {
+      el("path", {d: yol(pts), class: "tel", "data-net": id, style: `stroke:var(${n.r})`});
+      el("path", {d: yol(pts), class: "akis", "data-net": id, "data-seg": i});
+      el("path", {d: yol(pts), class: "tel-v", "data-net": id});
+    });
+    if (n.k) yazi(n.e[0], n.e[1], n.k, "etk", null).setAttribute("style", `fill:var(${n.r})`);
+  }
+  // bloklar
+  for (const [id, b] of Object.entries(BLK)) {
+    const g = el("g", {class: "blk", "data-blk": id, tabindex: 0, role: "button", "aria-label": b.ad});
+    if (b.hop) {
+      const [u, a] = b.hop;
+      el("rect", {x: b.x, y: b.y, width: b.w, height: b.h, fill: "transparent"}, g);
+      el("rect", {class: "g", x: 1300, y: u - 8, width: 16, height: a - u + 16, rx: 2}, g);
+      el("path", {d: `M1316,${u-8}L1352,${u-30}L1352,${a+30}L1316,${a+8}Z`, fill: "var(--blk)", stroke: "var(--blk-c)", "stroke-width": 1.6}, g);
+      yazi(1336, a + 52, b.ad, "", g); yazi(1336, a + 67, "8 Ω 5 W", "alt", g);
+    } else if (b.ince) {
+      el("rect", {class: "g", x: b.x, y: b.y, width: b.w, height: b.h, rx: 10, "stroke-dasharray": "5 4"}, g);
+      yazi(b.x + b.w / 2, b.y + 20, "SW1 aç / kapa", "", g);
+      el("circle", {cx: 590, cy: 150, r: 6, fill: "var(--blk)", stroke: "var(--tel-art)", "stroke-width": 3}, g);
+      el("circle", {cx: 680, cy: 150, r: 6, fill: "var(--blk)", stroke: "var(--tel-art)", "stroke-width": 3}, g);
+      el("line", {id: "swKol", x1: 594, y1: 148, x2: 676, y2: 150, stroke: "var(--ink)", "stroke-width": 3.5, "stroke-linecap": "round"}, g);
+      yazi(b.x + b.w / 2, b.y + b.h + 18, "şarj ederken kapalı", "alt", g);
+    } else {
+      el("rect", {class: "g", x: b.x, y: b.y, width: b.w, height: b.h, rx: 12}, g);
+      yazi(b.x + b.w / 2, b.y + 30, b.ad, "bas", g);
+      b.alt.forEach((t, i) => yazi(b.x + b.w / 2, b.y + 52 + i * 17, t, "alt", g));
+      if (id === "bat") {
+        el("line", {x1: 100, y1: 530, x2: 145, y2: 530, stroke: "var(--blk-c)", "stroke-width": 2}, g);
+        el("line", {x1: 145, y1: 512, x2: 145, y2: 548, stroke: "var(--ink)", "stroke-width": 3}, g);
+        el("line", {x1: 157, y1: 520, x2: 157, y2: 540, stroke: "var(--ink)", "stroke-width": 6}, g);
+        el("line", {x1: 157, y1: 530, x2: 210, y2: 530, stroke: "var(--blk-c)", "stroke-width": 2}, g);
+        yazi(128, 520, "+", "bas", g).setAttribute("style", "fill:var(--tel-art)");
+        yazi(176, 520, "−", "bas", g);
+      }
+    }
+    for (const [ad, x, y, yon] of b.pin) {
+      if (yon === "x") continue;
+      el("rect", {x: x - 4.5, y: y - 4.5, width: 9, height: 9, rx: 1.5, fill: "var(--blk-c)", class: "pinK"}, g);
+      if (yon === "l") yazi(x + 10, y + 4, ad, "pin", g, "start");
+      if (yon === "r") yazi(x - 10, y + 4, ad, "pin", g, "end");
+    }
+  }
+  // hoparlör kutup işaretleri
+  [["+",180,"--tel-l1"],["−",240,"--tel-l2"],["+",350,"--tel-r1"],["−",410,"--tel-r2"]].forEach(([t, y, r]) =>
+    yazi(1292, y - 6, t, "etk", null, "end").setAttribute("style", `fill:var(${r})`));
+  // gerilim etiketleri
+  el("g", {id: "gerilimler"});
+  // uyarı
+  const u = yazi(1040, 548, "Dikkat: L− ve R− GND değil, ortak bağlama (köprü çıkış).", "alt", null, "start");
+  u.setAttribute("style", "fill:#c0392b;font-weight:700");
+  yazi(300, 410, "IN− ve B− kart içinde ortak", "alt", null, "start");
+  yazi(760, 410, "IN− ve OUT− kart içinde ortak", "alt", null, "start");
+
+  sema.querySelectorAll(".tel-v").forEach(p => {
+    p.addEventListener("pointerenter", e => netVurgu([p.dataset.net], e));
+    p.addEventListener("pointermove", ipucuTasi);
+    p.addEventListener("pointerleave", () => netVurgu(null));
+    p.addEventListener("click", () => netSec(p.dataset.net));
+  });
+  sema.querySelectorAll(".blk").forEach(g => {
+    const id = g.dataset.blk, netler = BLK[id].pin.map(p => p[4]);
+    g.addEventListener("pointerenter", () => netVurgu(netler));
+    g.addEventListener("pointerleave", () => netVurgu(null));
+    g.addEventListener("click", () => blkSec(id));
+    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); blkSec(id); } });
+  });
+  modUygula();
+}
+
+const GERILIM = {
+  calis:[["batp",60,370,"3,7 V"],["v5",1000,175,"5,0 V"],["outp",553,175,"3,7 V"]],
+  sarj:[["vbus",245,215,"5 V"],["batp",60,370,"→ 4,2 V"]],
+  ikisi:[["vbus",245,215,"5 V"],["batp",60,370,"→ 4,2 V"],["v5",1000,175,"5,0 V"]],
+  yok:[],
+};
+function modUygula() {
+  const m = MODLAR[modAktif];
+  document.querySelectorAll("#modSec button").forEach(b => b.classList.toggle("on", b.dataset.m === modAktif));
+  $("modAciklama").textContent = m.not;
+  sema.querySelectorAll(".akis").forEach(p => {
+    let d = m.a[p.dataset.net] ?? 0;
+    if (Array.isArray(d)) d = d[+p.dataset.seg] ?? 0;
+    p.classList.toggle("on", d !== 0); p.classList.toggle("ters", d < 0);
+  });
+  const kol = $("swKol");
+  if (kol) { kol.setAttribute("x2", m.sw ? 676 : 668); kol.setAttribute("y2", m.sw ? 150 : 118); }
+  const gg = $("gerilimler"); gg.innerHTML = "";
+  for (const [net, x, y, t] of GERILIM[modAktif]) yazi(x, y, t, "gerilim", gg, net === "batp" ? "start" : "middle").setAttribute("style", `fill:var(${NET[net].r})`);
+  // kullanılmayan bloklar soluk
+  const aktifNet = new Set(Object.keys(m.a).filter(k => { const d = m.a[k]; return Array.isArray(d) ? d.some(Boolean) : d; }));
+  sema.querySelectorAll(".blk").forEach(g => g.classList.toggle("sonuk", modAktif !== "yok" && !BLK[g.dataset.blk].pin.some(p => aktifNet.has(p[4]))));
+  if (!secBlk && !secNet) detayVarsayilan();
+}
+document.querySelectorAll("#modSec button").forEach(b => b.onclick = () => { modAktif = b.dataset.m; modUygula(); });
+
+function netVurgu(netler, e) {
+  const hedef = netler || (secNet ? [secNet] : secBlk ? BLK[secBlk].pin.map(p => p[4]) : null);
+  sema.classList.toggle("odak", !!hedef);
+  sema.querySelectorAll(".tel").forEach(p => p.classList.toggle("vurgu", !!hedef && hedef.includes(p.dataset.net)));
+  const ip = $("netIpucu");
+  if (netler && netler.length === 1 && e) {
+    const n = NET[netler[0]];
+    ip.innerHTML = `<b>${n.ad} · ${n.v}</b>${n.not}`; ip.style.display = "block"; ipucuTasi(e);
+  } else ip.style.display = "none";
+}
+function ipucuTasi(e) { const ip = $("netIpucu"); ip.style.left = Math.min(e.clientX + 14, innerWidth - 300) + "px"; ip.style.top = (e.clientY + 16) + "px"; }
+
+const renkNokta = r => `<span class="renkNokta" style="background:var(${r})"></span>`;
+function detayVarsayilan() {
+  $("detay").innerHTML = `
+    <h3 style="margin-bottom:8px">Modül ya da kablo seç</h3>
+    <p style="color:var(--mut)">Şemada bir modüle tıkla: görevi, pinleri ve kasadaki yeri burada görünür. Bir kabloya gel: hattı ve gerilimi vurgulanır.</p>
+    <div class="blok" style="background:var(--g-guc)"><b>Güç yolu</b>USB-C → TP4056 → 18650. Çıkış: OUT+ → SW1 → TPS61088 (5,0 V) → XH-A158.</div>
+    <div class="blok" style="background:var(--g-olc)"><b>Ses yolu</b>XH-A158 köprü çıkış: L+/L− sol, R+/R− sağ hoparlör. Eksiler ortak değil.</div>
+    <div class="blok" style="background:var(--warns);color:var(--warnt)"><b>Kontrol listesi</b>Boost çıkışı 5,0 V'a ayarlı · pil ve USB kutupları doğru · şarj ederken SW1 kapalı.</div>`;
+}
+function blkSec(id) {
+  secNet = null; secBlk = secBlk === id ? null : id;
+  sema.querySelectorAll(".blk").forEach(g => g.classList.toggle("sec", g.dataset.blk === secBlk));
+  netVurgu(null);
+  if (!secBlk) return detayVarsayilan();
+  const b = BLK[id];
+  $("detay").innerHTML = `
+    <div class="ust"><h3>${b.ad}</h3><button class="btn" id="b3d">3B modelde göster</button></div>
+    <p>${b.rol}</p>
+    <table><tr><th>Pin</th><th>Hat</th><th>Gerilim</th></tr>${b.pin.filter(p => p[0] || id === "sw").map((p, i) => {
+      const n = NET[p[4]]; return `<tr data-net="${p[4]}"><td><b>${p[0] || (i ? "çıkış" : "giriş")}</b></td><td>${renkNokta(n.r)}${n.ad}</td><td class="m">${n.v}</td></tr>`; }).join("")}</table>
+    ${b.not.map(t => `<div class="blok" style="background:var(--soft)">${t}</div>`).join("")}`;
+  $("b3d").onclick = () => parcaGoster(b.parca);
+  $("detay").querySelectorAll("tr[data-net]").forEach(tr => { tr.onmouseenter = () => netVurgu([tr.dataset.net]); tr.onmouseleave = () => netVurgu(null); });
+}
+function netSec(id) {
+  secBlk = null; secNet = secNet === id ? null : id;
+  sema.querySelectorAll(".blk").forEach(g => g.classList.remove("sec"));
+  netVurgu(null);
+  if (!secNet) return detayVarsayilan();
+  const n = NET[id];
+  const bagli = Object.entries(BLK).flatMap(([bid, b]) => b.pin.filter(p => p[4] === id).map(p => `${b.ad}${p[0] ? " · " + p[0] : ""}`));
+  $("detay").innerHTML = `<div class="ust"><h3>${renkNokta(n.r)}${n.ad}</h3><span class="etiket">${n.v}</span></div><p>${n.not}</p>
+    <table><tr><th>Bağlı uçlar</th></tr>${bagli.map(t => `<tr><td>${t}</td></tr>`).join("")}</table>`;
+}
+function parcaGoster(id) {
+  location.hash = "#model";
+  const ic = !["ref_usbc", "ref_anahtar"].includes(id);
+  $("saydam").value = ic ? 75 : 0; gizli.clear(); uygula(); sec(id);
+}
+
+const BAG = [["USB-C VBUS","TP4056 IN+","vbus"],["USB-C GND","TP4056 IN−","gin"],["18650 +","TP4056 B+","batp"],["18650 −","TP4056 B−","gin"],
+  ["TP4056 OUT+","SW1","outp"],["SW1","TPS61088 IN+","swp"],["TP4056 OUT−","TPS61088 IN−","gsys"],["TPS61088 OUT+ (5,0 V)","XH-A158 5V","v5"],["TPS61088 OUT−","XH-A158 GND","gsys"],
+  ["XH-A158 L+","Sol hoparlör +","lp"],["XH-A158 L−","Sol hoparlör −","lm"],["XH-A158 R+","Sağ hoparlör +","rp"],["XH-A158 R−","Sağ hoparlör −","rm"]];
+$("baglanti").innerHTML = "<tr><th>Nereden</th><th>Nereye</th><th>Hat</th></tr>" + BAG.map(r => `<tr data-net="${r[2]}"><td>${r[0]}</td><td>${r[1]}</td><td class="m">${renkNokta(NET[r[2]].r)}${NET[r[2]].ad}</td></tr>`).join("");
+$("baglanti").querySelectorAll("tr[data-net]").forEach(tr => { tr.onmouseenter = () => netVurgu([tr.dataset.net]); tr.onmouseleave = () => netVurgu(null); tr.onclick = () => netSec(tr.dataset.net); });
+semaCiz();
+
+/* ---------------- malzeme ---------------- */
+const KAT = {elektronik:["Elektronik","var(--g-isl)"], mekanik:["Mekanik","var(--g-kon)"], baski:["Baskı","var(--accs)"]};
+const BOM = [
+  {k:"elektronik", ad:"XH-A158 Bluetooth 5.0 amfi", d:"PAM8403, 2 × 3 W, 45 × 41,8 mm", n:1, elde:1},
+  {k:"elektronik", ad:"Hoparlör 8 Ω 5 W", d:"kutu modül 99,5 × 44,8 × 21,3 mm, 2 sürücü (Robotistan 18305)", n:2},
+  {k:"elektronik", ad:"TP4056 korumalı şarj modülü", d:"DW01A + FS8205A, B+/B− ve OUT+/OUT−", n:1, elde:1},
+  {k:"elektronik", ad:"TPS61088 yükseltici", d:"3,7 V → 5,0 V", n:1, elde:1},
+  {k:"elektronik", ad:"18650 Li-ion pil", d:"korumasız hücre yeterli (TP4056 korumalı)", n:1, elde:1},
+  {k:"elektronik", ad:"18650 pil tutucu", d:"80 × 21 × 24 mm, yaylı", n:1, elde:1},
+  {k:"elektronik", ad:"USB-C panel soket", d:"oturmalı, Ø13,8 flanş, 2 kablolu", n:1, elde:1},
+  {k:"elektronik", ad:"Rocker anahtar 10 × 15", d:"siyah çerçeve, kırmızı tuş · 8,8 × 13,2 kesim", n:1, elde:1},
+  {k:"mekanik", ad:"M3 sıcak gömme somun", d:"Ø4 delik, ≤ 6 mm boy", n:6},
+  {k:"mekanik", ad:"M3 × 8 yıldız/alyan vida", d:"arka kapak", n:6},
+  {k:"mekanik", ad:"M2,5 × 6 kendinden kılavuzlu vida", d:"XH-A158 üst delikler → askılar (Ø2,2)", n:2},
+  {k:"mekanik", ad:"M3 × 25 kendinden kılavuzlu vida", d:"hoparlör → ön duvar pimleri (Ø2,5 kılavuz)", n:8},
+  {k:"mekanik", ad:"M3 geniş pul Ø9 (DIN 9021)", d:"hoparlörün Ø6,3 deliği için", n:8},
+  {k:"mekanik", ad:"Lastik ayak Ø10", d:"yapışkanlı, 1 mm cebe", n:4},
+  {k:"mekanik", ad:"Keçe / köpük bant", d:"hoparlör çerçevesi sızdırmazlığı", n:1},
+  {k:"mekanik", ad:"Çift taraflı bant", d:"pil tutucu, TPS61088, TP4056", n:1},
+  {k:"baski", ad:"Gövde", d:"PETG antrasit/siyah, ~140 cm³", n:1},
+  {k:"baski", ad:"Arka kapak", d:"PETG beyaz, ~34 cm³", n:1},
+  {k:"baski", ad:"Ses düğmesi", d:"PETG beyaz, üst yüz tablada", n:1},
+];
+let alindi = {}; try { alindi = JSON.parse(localStorage.getItem("bth-bom") || "{}"); } catch {}
+let filtre = "hepsi";
+function bomCiz() {
+  const sat = BOM.map((b, i) => ({...b, i, ok: alindi[i] ?? !!b.elde})).filter(b => filtre === "hepsi" || (filtre === "al" ? !b.ok : b.k === filtre));
+  $("bomTablo").innerHTML = "<tr><th></th><th>Parça</th><th>Tür</th><th style='text-align:right'>Adet</th></tr>" +
+    sat.map(b => `<tr class="${b.ok ? "alindi" : ""}"><td><input type="checkbox" data-i="${b.i}" ${b.ok ? "checked" : ""} aria-label="elde"></td><td><b>${b.ad}</b><div class="m">${b.d}</div></td><td><span class="kat-et" style="background:${KAT[b.k][1]}">${KAT[b.k][0]}</span></td><td class="n">${b.n}</td></tr>`).join("");
+  const top = BOM.length, el = BOM.filter((b, i) => alindi[i] ?? !!b.elde).length;
+  $("bomOzet").innerHTML = `<span class="etiket ok">${el} kalem hazır</span><span class="etiket sira">${top - el} kalem alınacak / basılacak</span>`;
+  $("bomTablo").querySelectorAll("input").forEach(c => c.onchange = () => { alindi[c.dataset.i] = c.checked; try { localStorage.setItem("bth-bom", JSON.stringify(alindi)); } catch {} bomCiz(); });
+}
+document.querySelectorAll("#bomFiltre button").forEach(b => b.onclick = () => { filtre = b.dataset.f; document.querySelectorAll("#bomFiltre button").forEach(x => x.classList.toggle("on", x === b)); bomCiz(); });
+bomCiz();
+
+/* ---------------- indir ---------------- */
+function stlYap(id) {
+  const {pos, idx} = veri[id], n = idx.length/3, buf = new ArrayBuffer(84 + n*50), dv = new DataView(buf);
+  const ad = new TextEncoder().encode(("bt-hoparlor " + id).slice(0, 79)); new Uint8Array(buf).set(ad, 0);
+  dv.setUint32(80, n, true);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3(), nn = new THREE.Vector3();
+  for (let t = 0; t < n; t++) {
+    a.fromArray(pos, idx[t*3]*3); b.fromArray(pos, idx[t*3+1]*3); c.fromArray(pos, idx[t*3+2]*3);
+    nn.subVectors(c, b).cross(new THREE.Vector3().subVectors(a, b)).normalize();
+    let o = 84 + t*50;
+    for (const v of [nn, a, b, c]) { dv.setFloat32(o, v.x, true); dv.setFloat32(o+4, v.y, true); dv.setFloat32(o+8, v.z, true); o += 12; }
+  }
+  return buf;
+}
+let indirici = null;
+function indirListe() {
+  const dugme = p => `<button class="dosya" data-ind="${p.id}"><span>${p.id.replace("ref_","")}.stl</span><small>${p.ad || ""} · ${((veri[p.id]?.idx.length || 0)/3/1000).toFixed(1)} bin üçgen</small></button>`;
+  $("indBas").innerHTML = PARCA.filter(p => p.bas).map(dugme).join("");
+  $("indRef").innerHTML = "<div class='grup' style='padding:8px 0 0'><span>Referans modeller</span></div>" + PARCA.filter(p => !p.bas && !p.gizliListe).map(dugme).join("");
+  document.querySelectorAll("[data-ind]").forEach(b => b.onclick = async () => {
+    const id = b.dataset.ind;
+    if (!indirici) { $("indDurum").textContent = "İndirme bu görünümde kullanılamıyor; dosyalar yerel out\\ klasöründe."; return; }
+    if (!veri[id]) { $("indDurum").textContent = "Model henüz yüklenmedi."; return; }
+    try { await indirici.save({filename: `bt-hoparlor-${id.replace("ref_","")}.stl`, data: stlYap(id)}); $("indDurum").textContent = "Kaydedildi."; }
+    catch (e) { $("indDurum").textContent = e?.code === "declined" ? "İptal edildi." : "Kaydedilemedi: " + (e?.message || e?.code || "bilinmeyen hata"); }
+  });
+}
+// Claude dışında (ör. GitHub Pages) tarayıcının normal indirmesi
+const tarayiciIndir = {save: async ({filename, data}) => {
+  const url = URL.createObjectURL(new Blob([data], {type: "model/stl"}));
+  const a = Object.assign(document.createElement("a"), {href: url, download: filename});
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 4000);
+}};
+indirici = tarayiciIndir;
+if (window.claude?.use) window.claude.use("downloads").then(d => { if (d) indirici = d; }).catch(() => {});
+
+git();
+dongu();
+yukle().then(indirListe).catch(e => { $("yukleniyor").textContent = "Model açılamadı: " + e.message; });
+}
+</script>
+</body>
+</html>
