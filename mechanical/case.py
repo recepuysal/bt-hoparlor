@@ -37,6 +37,7 @@ P = dict(
     isim="",  # boş = yazı yok (kullanıcı isim düşünüyor)
     isim_font="arialbd.ttf", isim_boy=9.0, isim_x=62.0, bt_boy=12.0, bt_kalin=1.3,
     bilgi=("STEREO", "2 × 3 W"), bilgi_boy=6.0, bilgi_ara=7.2,  # TAHMIN
+    yay_r=19.0, yay_w=(0.8, 4.5),   # düğme çevresi ses seviyesi kaması (iç yarıçap, uç genişlikleri)
     # arka kapak
     kapak_boss=8.0, kapak_ofs=4.5, kose_ofs=4.5, ust_vida_x=40.0, insert_d=4.0, insert_l=6.0, boss_l=15.0, boss_r=2.0,
     pil_y=46.0, pil_x=-5.0,
@@ -147,7 +148,36 @@ def ust_yazi():
               .text(satir, p["bilgi_boy"], d + .5, kind="bold", fontPath=font,
                     halign="center", valign="center"))
         bt = bt.union(t_)
+    bt = bt.union(ses_yay())
     return bt if yazi is None else yazi.union(bt)
+
+
+def ses_yay():
+    """Düğme çevresinde kavisli ses seviyesi kaması: solda ince, saat yönünde (sağa) kalınlaşır; uçlarda − / +."""
+    d, cx, cy = p["simge_der"], 0.0, p["pot_y"]
+    r1, w0, w1 = p["yay_r"], p["yay_w"][0], p["yay_w"][1]
+    a0, a1, n = math.radians(225), math.radians(-45), 72          # önden-sol → arkadan → önden-sağ (saat yönü)
+    ic, dis = [], []
+    for i in range(n + 1):
+        f = i / n
+        a = a0 + (a1 - a0) * f
+        w = w0 + (w1 - w0) * f ** 1.3
+        ic.append((cx + r1 * math.cos(a), cy + r1 * math.sin(a)))
+        dis.append((cx + (r1 + w) * math.cos(a), cy + (r1 + w) * math.sin(a)))
+    kama = (cq.Workplane("XY").workplane(offset=H - d)
+            .polyline(ic + dis[::-1]).close().extrude(d + .5))
+    for a, w in ((a0, w0), (a1, w1)):                              # yuvarlak uçlar
+        rm = r1 + w / 2
+        kama = kama.union(silZ(w, H - d, H + .5, cx + rm * math.cos(a), cy + rm * math.sin(a)))
+    # − (sol uç altında) ve + (sağ uç altında)
+    L, k, rm = 4.0, 1.0, r1 + 2.0
+    for a, arti in ((math.radians(242), False), (math.radians(-62), True)):
+        x, y = cx + (rm + 3) * math.cos(a), cy + (rm + 3) * math.sin(a)
+        s = cq.Workplane("XY").box(L, k, d + .5, centered=(True, True, False)).translate((x, y, H - d))
+        if arti:
+            s = s.union(cq.Workplane("XY").box(k, L, d + .5, centered=(True, True, False)).translate((x, y, H - d)))
+        kama = kama.union(s)
+    return kama
 
 
 # ---------------------------------------------------------------- gövde
