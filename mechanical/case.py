@@ -254,11 +254,7 @@ def govde():
         g = g.cut(silY(p["insert_d"], DB - p["insert_l"], DB + .1, x, z))      # sıcak gömme somun
         g = g.cut(silY(3.2, DB - p["insert_l"] - 4, DB, x, z))               # vida ucu boşluğu
 
-    # taban: pil tutucu rayları, modül çitleri
-    for dy in (-7, 7):
-        g = g.union(kutu(-95 + p["pil_x"], -21 + p["pil_x"], p["pil_y"] + dy - 1, p["pil_y"] + dy + 1, t - .1, t + 4))
-    # pil tutucunun uç köşesi için iç köşe kavisinde cep
-    g = g.cut(kutu(-58 + p["pil_x"] - 40.6, -58 + p["pil_x"] - 36, p["pil_y"] - 11, p["pil_y"] + 11, t - .01, t + 2))
+    # taban: modül çitleri (pil rayları kaldırıldı: zemin düz, 18650 ya da yassı Li-po konabilir)
     for (x0, x1, y0, y1) in ((8, 55.5, 34, 50.5), (62, 91.3, 34, 51.4)):
         fr = (kutu(x0 - 2, x1 + 2, y0 - 2, y1 + 2, t - .1, t + 2.5)
               .cut(kutu(x0 - .4, x1 + .4, y0 - .4, y1 + .4, 0, 10))
@@ -383,7 +379,7 @@ def referanslar():
     kart, parca = xh_a158()
     # 0,1 mm boşluk: görüntüleyicide eş düzlemli yüzey titremesi olmasın (gerçekte de boşluk var)
     r["xh_kart"], r["xh_parca"] = kart.translate((0, .1, 0)), parca
-    r["pil_tutucu"] = yerlestir(ref("pil_tutucu.step"), ofs=(-58 + p["pil_x"], p["pil_y"], t + 4.1))
+    r["pil_tutucu"] = yerlestir(ref("pil_tutucu.step"), ofs=(-58 + p["pil_x"], p["pil_y"], t + 4.1))  # lehim pimleri zemine değer
     r["pil_18650"] = yerlestir(ref("pil_18650.step"), ((0, 1, 0), 90), (-90.5 + p["pil_x"], p["pil_y"], t + 4 + 10.5))
     r["tps61088"] = yerlestir(ref("tps61088.step"), ofs=(58.5, 30.5, t + .1))
     r["tp4056"] = yerlestir(ref("tp4056.step"), ((1, 0, 0), 90), (76.1, 45.0, t + 1.9))
